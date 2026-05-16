@@ -6,6 +6,7 @@
     <title>Perfil</title>
     <link rel="stylesheet" href="assets/css/styles.css">
     <link rel="stylesheet" href="assets/css/detalhes.css">
+    <script src="assets/scripts/login.js" defer></script>
     <script src="assets/scripts/app.js" defer></script>
 </head>
 <body onload="carregarPerfilUsuario()">
@@ -96,6 +97,7 @@
                    <div class="divDetalhes">
                         <a class="btEditU" href="edit.html?id=${usuario.id}">Editar</a>
                         <button class="btDeleteU" onclick="deletarUsuario()">Deletar</button>
+                        <a class="btEditU" href="#" onclick="logoutUser()">Sair</a>
                     </div>
                 `;
         
@@ -128,9 +130,22 @@
                 if (!response.ok) {
                     throw new Error('Erro ao deletar usuário');
                 }
+                // clear current session if the deleted user was the logged-in user
+                try {
+                    const usuarioCorrenteJSON = localStorage.getItem('usuarioCorrente');
+                    if (usuarioCorrenteJSON) {
+                        const usuarioCorrente = JSON.parse(usuarioCorrenteJSON);
+                        if (String(usuarioCorrente.id) === String(usuarioId)) {
+                            localStorage.removeItem('usuarioCorrente');
+                            if (typeof updateHeaderLoginLink === 'function') updateHeaderLoginLink();
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Erro ao limpar sessão após exclusão:', e);
+                }
 
                 alert('Usuário deletado com sucesso.');
-                setTimeout(() => location.reload(true), 500);
+                // go to homepage after deleting the profile
                 window.location.href = 'index.html';
                 
 

@@ -2,47 +2,56 @@
 
 BeyondHorizons — Guia de Lugares Turísticos
 
-Descrição
--------
-
-BeyondHorizons é uma aplicação web estática que apresenta um catálogo de lugares turísticos (cidades, regiões e atrações). O front-end é construído em HTML/CSS/JavaScript e a API de dados é simulada com `json-server` usando o arquivo `Projeto/Codigo/db/db.json`.
+Visão rápida
+------------
+BeyondHorizons é uma aplicação front-end estática (HTML/CSS/JS) que mostra um catálogo de lugares turísticos. A API de desenvolvimento é simulada localmente usando `json-server` com o arquivo `Projeto/Codigo/db/db.json`.
 
 Principais funcionalidades
-- Listagem de lugares com destaques e carrossel
-- Página de detalhes de cada lugar (informações, imagens, ações)
-- Favoritar itens e visualizar favoritos
-- Mapa com marcadores gerados a partir dos dados (Mapbox)
-- API REST simulada via `json-server` para CRUD local
+- Listagem de lugares, destaques e carrossel
+- Página de detalhes de cada lugar com imagens e ações (editar, deletar)
+- Mapa com marcadores (Mapbox GL JS)
+- Sistema simples de usuários (login/registro) com sessão em `localStorage`
+- Favoritos por usuário (endpoint `/favoritos` guarda `{ itemId, userId }`)
 
-Rápido início
---------------
+Rápido início (recomendado)
+--------------------------
+Pré-requisitos: `Node.js` e `npm`.
 
-Requisitos: `Node.js` e `npm` instalados.
-
-No terminal:
+No terminal execute:
 
 ```bash
 cd Projeto/Codigo
+# instalar dependências (uma vez)
 npm install
-npm start
-```
 
-Isso iniciará o `json-server` (API) que serve `db/db.json` em `http://localhost:3000`.
+# iniciar a API (recomendado: porta 3000)
+npx json-server --watch ./db/db.json --port 3000
 
-Para servir os arquivos estáticos (opcional):
+# em outro terminal: servidor de upload (imagens)
+npm run upload-server
 
-```bash
-# abrir public/index.html diretamente no navegador
-# ou usar um servidor estático, por exemplo:
+# em outro terminal: servir front-end (recomendado)
 npx http-server public -p 8080
 ```
 
-API (padrão)
-- Base: `http://localhost:3000`
-- Endpoints principais: `/dados`, `/usuarios`, `/favoritos`
+Observação: o script `npm start` em `Projeto/Codigo/package.json` pode apontar para outra porta (ex.: 3002). Para garantir que o front-end e os scripts usem a porta `3000` (padrão nos arquivos), use o `npx json-server ... --port 3000` mostrado acima ou atualize o `package.json`.
 
-Estrutura do repositório
-- `Projeto/Codigo/public/` — HTML, CSS, scripts e assets do site
-- `Projeto/Codigo/db/db.json` — dados iniciais (dados, usuarios, favoritos)
-- `Projeto/Codigo/package.json` — scripts e dependências (`json-server`, `mapbox-gl`)
-- `Projeto/Codigo/README.md` — documentação e instruções detalhadas (veja abaixo)
+Endpoints principais (API)
+- `GET /dados` — lista de lugares
+- `GET /usuarios` — usuários cadastrados
+- `GET /favoritos` — favoritos (filtrável por `userId`)
+- Suporta `POST`, `PUT`, `PATCH`, `DELETE` nas rotas correspondentes via `json-server`.
+
+Onde olhar no código
+- Front-end: `Projeto/Codigo/public/`
+- Scripts principais: `public/assets/scripts/app.js`, `public/assets/scripts/login.js`
+- Upload server (Node + Multer): `public/assets/scripts/upload-server.js`
+- Dados de exemplo: `Projeto/Codigo/db/db.json`
+
+Testes manuais sugeridos
+1. Abrir `http://127.0.0.1:8080` (ou abrir `public/index.html` via servidor estático).
+2. Fazer login com usuário existente (ver `db/db.json`). O cabeçalho deve mostrar "Perfil".
+3. Cadastrar um usuário via modal — o usuário deve ser autologado e redirecionado ao perfil.
+4. Testar logout e exclusão de perfil — ambos redirecionam para `index.html`.
+5. Testar favoritar um item estando logado — verificar `POST /favoritos` no `json-server`.
+

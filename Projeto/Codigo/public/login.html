@@ -19,7 +19,7 @@
       <div id="login-row" class="row justify-content-center align-items-center bg-secondary m-5 p-5">
         <div id="login-column" class="col-md-6">
           <div id="login-box" class="col-md-12">
-            <form id="login-form" class="form" method="post" onsubmit="loginUser (this)">
+            <form id="login-form" class="form" method="post">
               <h3 class="text-center text-light">Identificação de Usuário</h3>
               <div class="form-group">
                 <label for="username" class="text-info text-light">Login</label><br>
@@ -32,6 +32,7 @@
               <div class="form-group text-center mt-3">
                 <button type="button" class="btn btn-primary text-light" data-toggle="modal" data-target="#loginModal">Registrar</button>
                 <input type="submit" name="submit" class="btn btn-primary text-light" value="Login"> 
+                <a class="btn btn-light ms-2" href="index.html">Voltar</a>
               </div>
             </form>
           </div>
@@ -52,8 +53,8 @@
           </button>
         </div>
         <div class="modal-body">
-          <div id="login-box" class="col-md-12">
-            <form id="login-form" class="form" method="post" onsubmit="loginUser (this)">
+            <div id="login-box" class="col-md-12">
+            <form id="register-form" class="form" method="post">
               <h3 class="text-center text-info">Novo usuário</h3>
               <div class="form-group">
                 <label for="login" class="text-info">Usuário</label><br>
@@ -80,6 +81,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+          <a class="btn btn-secondary" href="index.html">Voltar</a>
           <button type="button" id="btn_salvar" class="btn btn-info">Salvar</button>
         </div>
       </div>
@@ -90,49 +92,66 @@
   <script>
 
     
-    function processaFormLogin(event) {
+    async function processaFormLogin(event) {
       event.preventDefault();
 
       var username = document.getElementById('username').value;
       var password = document.getElementById('password').value;
 
-      var usuario = loginUser(username, password);
-      if (usuario) {
-        window.location.href = RETURN_URL + '?id=' + usuario.id;
-      }
-      else { 
+      try {
+        const res = await fetch(`http://localhost:3000/usuarios?login=${encodeURIComponent(username)}&senha=${encodeURIComponent(password)}`);
+        const users = await res.json();
+        if (users && users.length > 0) {
+          const usuario = users[0];
+          localStorage.setItem('usuarioCorrente', JSON.stringify(usuario));
+          if (typeof updateHeaderLoginLink === 'function') updateHeaderLoginLink();
+          window.location.href = RETURN_URL + '?id=' + usuario.id;
+          return;
+        }
         alert('Usuário ou senha incorretos');
+      } catch (err) {
+        console.error(err);
+        alert('Erro ao acessar o servidor de usuários');
       }
-    }   
+    }
 
     function salvaLogin(event) {
-      
       event.preventDefault();
 
-      
-      let login = document.getElementById('txt_login').value;
-      let nome = document.getElementById('txt_nome').value;
-      let email = document.getElementById('txt_email').value;
+      let login = document.getElementById('txt_login').value.trim();
+      let nome = document.getElementById('txt_nome').value.trim();
+      let email = document.getElementById('txt_email').value.trim();
       let senha = document.getElementById('txt_senha').value;
       let senha2 = document.getElementById('txt_senha2').value;
+
+      if (!login || !nome || !email || !senha) {
+        alert('Por favor, preencha todos os campos.');
+        return;
+      }
       if (senha != senha2) {
         alert('As senhas informadas não conferem.');
-        return
+        return;
       }
 
-      
-      addUser(nome, login, senha, email);
-      alert('Usuário salvo com sucesso. Proceda com o login.');
-      setTimeout(() => location.reload(true), 500);
-      
+      addUser(nome, login, senha, email)
+        .then(data => {
+          // auto-login the new user
+          localStorage.setItem('usuarioCorrente', JSON.stringify(data));
+          if (typeof updateHeaderLoginLink === 'function') updateHeaderLoginLink();
+          // redirect to profile
+          window.location.href = 'perfil.html?id=' + data.id;
+        })
+        .catch(err => {
+          console.error(err);
+          alert('Erro ao cadastrar usuário.');
+        });
+
       $('#loginModal').modal('hide');
     }
 
     
     document.getElementById('login-form').addEventListener('submit', processaFormLogin);
-
-
-    document.getElementById('btn_salvar').addEventListener('click', salvaLogin);        
+    document.getElementById('btn_salvar').addEventListener('click', salvaLogin);
   </script>
 
   <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"

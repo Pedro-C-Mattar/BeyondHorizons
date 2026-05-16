@@ -254,7 +254,16 @@ async function adicionarFavorito() {
 
         const numericId = parseInt(id, 10);
 
-        const checkResponse = await fetch(`http://localhost:3000/favoritos?itemId=${numericId}`);
+        const usuarioJSON = localStorage.getItem('usuarioCorrente');
+        if (!usuarioJSON) {
+            alert('Você precisa estar logado para favoritar itens.');
+            window.location.href = 'login.html';
+            return { success: false, message: 'Usuário não logado' };
+        }
+        const usuario = JSON.parse(usuarioJSON);
+        const userId = usuario.id;
+
+        const checkResponse = await fetch(`http://localhost:3000/favoritos?itemId=${numericId}&userId=${userId}`);
         if (!checkResponse.ok) throw new Error(`Servidor retornou status ${checkResponse.status}`);
 
         const existingFavs = await checkResponse.json();
@@ -263,7 +272,7 @@ async function adicionarFavorito() {
             return { success: false, message: 'Este item já está nos seus favoritos', id: numericId };
         }
 
-        const newFavorite = { itemId: numericId };
+        const newFavorite = { itemId: numericId, userId: userId };
 
         const addResponse = await fetch('http://localhost:3000/favoritos', {
             method: 'POST',
@@ -286,9 +295,18 @@ async function adicionarFavorito() {
 
 async function carregarFavoritos() {
     try {
+        const usuarioJSON = localStorage.getItem('usuarioCorrente');
+        if (!usuarioJSON) {
+            const section = document.querySelector('#Favorito');
+            if (section) section.innerHTML = '<p class="sem-favoritos">Faça login para ver favoritos</p>';
+            return;
+        }
+        const usuario = JSON.parse(usuarioJSON);
+        const userId = usuario.id;
+
         const [resDados, resFavoritos] = await Promise.all([
             fetch('http://localhost:3000/dados'),
-            fetch('http://localhost:3000/favoritos')
+            fetch(`http://localhost:3000/favoritos?userId=${userId}`)
         ]);
 
         const [dadosResp, favoritos] = await Promise.all([
@@ -298,7 +316,9 @@ async function carregarFavoritos() {
 
         const listaDados = dadosResp.dados || dadosResp;
 
-        const itensFavoritos = listaDados.filter(item => favoritos.some(fav => Number(fav.itemId) === Number(item.id)));
+        const favoritosItemIds = (favoritos || []).map(f => Number(f.itemId));
+
+        const itensFavoritos = listaDados.filter(item => favoritosItemIds.includes(Number(item.id)));
 
         const section = document.querySelector('#Favorito');
         if (!section) return;

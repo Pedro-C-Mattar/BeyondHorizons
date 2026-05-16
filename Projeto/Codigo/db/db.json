@@ -164,6 +164,21 @@
       "imagem_complementar2": "",
       "imagem_complementar3": "",
       "imagem_complementar4": ""
+    },
+    {
+      "id": 12,
+      "nome": "Portugal",
+      "imagem_lugar": "assets/img/1778947756884-415875972-pt1.jpg",
+      "localizacao": "Portugal",
+      "continente": "Portugal",
+      "idioma": "Portugal",
+      "moeda": "Portugal",
+      "categoria": "Portugal",
+      "principais_atracoes": "Portugal",
+      "imagem_complementar1": "assets/img/1778947756918-154222614-pt2.jpg",
+      "imagem_complementar2": "",
+      "imagem_complementar3": "",
+      "imagem_complementar4": ""
     }
   ],
   "usuarios": [
@@ -182,23 +197,36 @@
       "email": "user@abc.com"
     },
     {
-      "id": "2ef0",
-      "login": "rod",
-      "senha": "321",
-      "nome": "rodgua",
-      "email": "rod@123"
-    },
-    {
       "id": "4936",
       "login": "ped",
       "senha": "1423",
       "nome": "pedddd",
       "email": "ped@123"
+    },
+    {
+      "nome": "Davi Mourao",
+      "login": "Davi",
+      "senha": "1234",
+      "email": "dd@ddd",
+      "id": "Tnhoydf"
+    },
+    {
+      "login": "Rodgua",
+      "senha": "321",
+      "nome": "pedro",
+      "email": "pp@pp",
+      "id": "3FXX33t"
     }
   ],
   "favoritos": [
     {
-      "itemId": 11,
+      "itemId": 12,
+      "userId": "Tnhoydf",
+      "id": 1
+    },
+    {
+      "itemId": 5,
+      "userId": "3FXX33t",
       "id": 2
     }
   ]

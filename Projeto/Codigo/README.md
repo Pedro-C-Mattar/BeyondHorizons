@@ -1,15 +1,11 @@
-[![Open in Visual Studio Code](https://classroom.github.com/assets/open-in-vscode-2e0aaae1b6195c2367325f4f02e2d04e9abb55f0b24a779b69b11b9e10269abc.svg)](https://classroom.github.com/online_ide?assignment_repo_id=19683506&assignment_repo_type=AssignmentRepo)
 
 # Trabalho Prático 2
 
 
 ## Informações do trabalho
 
-- Nome: Pedro Carvalho Mattar
-- Matricula: 888302
 - Proposta de projeto escolhida: Guia de Lugares Turísticos
 - Breve descrição sobre seu projeto: Uma página Web para ajudar na hora de viajar. Com as regiões do mundo e seus países, acompanhados de seus principais pontos turisticos. Além dos principais lugares e regiões brasileiras e suas principais atrações. Cada lugar e atrações com informações e localização, além de imagens ilustrativas dos pontos turisticos.
-
 ## Documentação e instruções
 
 ### Visão geral
@@ -23,72 +19,76 @@ Este repositório contém a implementação do projeto "Guia de Lugares Turísti
 
 ### Como executar (desenvolvimento)
 
-1. Abra um terminal na pasta `Projeto/Codigo`.
+Recomendo abrir três terminais para API, upload e front-end:
+
+1) API (`json-server`, porta recomendada 3000):
 
 ```bash
 cd Projeto/Codigo
+# instalar dependências (uma vez)
 npm install
-npm start
+
+# iniciar json-server explicitamente na porta 3000 (recomendado)
+npx json-server --watch ./db/db.json --port 3000
 ```
 
-2. `npm start` executa `json-server --watch ./db/db.json` e expõe a API em `http://localhost:3000`.
-
-3. Sirva os arquivos estáticos da pasta `public/` abrindo `Projeto/Codigo/public/index.html` no navegador ou usando um servidor estático (ex.: `npx http-server public -p 8080`).
-
-Exemplo de uso rápido (dois terminais):
+2) Upload server (imagens):
 
 ```bash
-# Terminal 1 (API):
 cd Projeto/Codigo
-npm start
+npm run upload-server
+# servidor padrão do upload: http://localhost:3001
+```
 
-# Terminal 2 (front-end):
+3) Front-end (arquivos estáticos):
+
+```bash
+# servir a pasta public em http://127.0.0.1:8080
 npx http-server Projeto/Codigo/public -p 8080
 ```
 
-Abra `http://127.0.0.1:8080` no navegador para ver a interface.
+Abra `http://127.0.0.1:8080` no navegador para usar a interface.
+
+Observação: o script `npm start` em `package.json` do projeto pode apontar para outra porta (ex.: 3002). Para compatibilidade com os scripts do front-end, use a linha `npx json-server ... --port 3000` ou atualize `package.json`.
 
 ### Endpoints da API
 
 - `GET /dados` — lista de lugares
 - `GET /usuarios` — usuários cadastrados
-- `GET /favoritos` — lista de favoritos
+- `GET /favoritos` — favoritos (filtrável por `userId`)
 - Suporta `POST`, `PUT`, `PATCH`, `DELETE` nas rotas correspondentes via `json-server`.
 
-Exemplo: `http://localhost:3000/dados`
+### Modelo de dados (resumo)
 
-### Estrutura principal
+- `dados`: array de objetos com campos como `id`, `nome`, `imagem_lugar`, `localizacao`, `continente`, `idioma`, `moeda`, `categoria`, `principais_atracoes`, `imagem_complementar1..4`.
+- `usuarios`: array de objetos com `id`, `login`, `senha`, `nome`, `email`.
+- `favoritos`: agora gravam `{ "id": <id>, "itemId": <numero>, "userId": <numero> }` — use `?userId=<id>` para filtrar.
 
-- `public/` — arquivos estáticos (HTML, CSS, scripts, imagens)
-- `public/assets/scripts/` — scripts JS (ex.: `app.js`, `login.js`)
-- `db/db.json` — banco de dados JSON usado pelo `json-server`
-- `package.json` — script `start` (json-server) e dependências
+### Autenticação e sessão (frontend)
 
-### Mapbox
+- Login: `public/login.html` faz consulta ao endpoint `/usuarios` e, ao autenticar, grava o usuário em `localStorage` na chave `usuarioCorrente`.
+- Registro: o modal de cadastro cria um usuário via `POST /usuarios` e, após sucesso, salva o usuário em `localStorage` e redireciona para `perfil.html?id=<userId>`.
+- Cabeçalho: o link de login (elemento `id="semBorda"`) é atualizado por `public/assets/scripts/login.js` para apontar ao perfil quando houver sessão.
+- Logout: função `logoutUser()` limpa `localStorage.usuarioCorrente`, atualiza o cabeçalho e redireciona para `index.html`.
+- Deletar perfil: ação em `perfil.html` remove o usuário no `json-server`; se o usuário deletado for o logado, a sessão é limpa e há redirecionamento para `index.html`.
 
-O projeto utiliza Mapbox GL JS para exibir um mapa e os marcadores. O `accessToken` já está definido em `public/assets/scripts/app.js` na variável `mapboxgl.accessToken`. Se quiser usar sua própria chave, substitua esse valor.
+### Favoritos
 
-Observação: o mapa usa a API de geocoding da Mapbox para obter coordenadas a partir do nome do lugar — é preciso conexão com a internet.
+- A ação de favoritar adiciona um objeto `{ itemId, userId }` ao endpoint `/favoritos`.
+- A listagem de favoritos (`favorito.html`) carrega apenas os favoritos do `usuarioCorrente`.
 
-### Editando dados
 
-Você pode atualizar `db/db.json` manualmente ou usar requisições HTTP para o `json-server`. Exemplo para adicionar um lugar (curl):
+### Testes manuais sugeridos
 
-```bash
-curl -X POST http://localhost:3000/dados \
-	-H "Content-Type: application/json" \
-	-d '{"id":"11","nome":"MeuLugar","imagem_lugar":"assets/img/ex.jpg","localizacao":"Cidade, País"}'
+1. Iniciar `json-server` (porta 3000), iniciar `upload-server` e servir `public/`.
+2. Acessar `http://127.0.0.1:8080`.
+3. Testar login com um usuário existente do `db/db.json`.
+4. Testar registro (modal) — novo usuário deve ser autologado e redirecionado.
+5. Testar logout e exclusão de perfil — ambos redirecionam para a home e limpam a sessão.
+6. Testar favoritar itens e verificar `POST /favoritos` para o `userId` correto.
+
+
 ```
-
-### Observações e dicas
-
-- Execute o `json-server` (API) e o servidor estático em paralelo.
-- Se alterar rotas ou nomes de campos, atualize `public/assets/scripts/*.js` onde a API é consumida (ex.: URLs `http://localhost:3000/dados`).
-- Para testes rápidos, abrir `public/index.html` diretamente funciona, mas alguns navegadores restringem requisições locais; usar um servidor HTTP é mais confiável.
-
-### Scripts
-
-- `npm start` — inicia `json-server` (API)
 
 ### Licença
 
